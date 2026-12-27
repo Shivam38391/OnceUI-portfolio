@@ -16,7 +16,7 @@ import { Mailchimp } from "@/components";
 import { Projects } from "@/components/work/Projects";
 import { Posts } from "@/components/blog/Posts";
 import Resumedownload from "@/components/Resumedownload";
-import { AutomationCta } from "@/components/AutomationCta";
+// import { AutomationCta } from "@/components/AutomationCta";
 
 export async function generateMetadata() {
   return Meta.generate({
@@ -120,7 +120,7 @@ export default function Home() {
 
 
 
-<AutomationCta />
+{/* <AutomationCta /> */}
 
 
       <RevealFx translateY="16" delay={0.6}>

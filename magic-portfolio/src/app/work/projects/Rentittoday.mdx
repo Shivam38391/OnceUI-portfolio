@@ -1,0 +1,55 @@
+---
+title: "Rentittoday: Full-Stack Real Estate & Short-Term Stay Marketplace"
+publishedAt: "2026-12-27"
+summary: "A full-stack Indian real estate and short-term stay marketplace supporting Rent, Buy, PG (Boys/Girls), and Airbnb-style stays across Web, iOS, and Android, powered by a modular Django 6.1 REST backend."
+images:
+  - "/images/work/rentittoday-1.jpg"
+team:
+  - name: "Shivam Sharma"
+    role: "Backend & Full-Stack Developer"
+    avatar: "/images/avatar.jpg"
+    linkedIn: "https://www.linkedin.com/in/shivam-sharma-6499061a9/"
+link: "https://www.rentittoday.in/"
+---
+
+## Overview: Unified Real Estate & Stays Platform
+
+**Rentittoday** is a full-stack Indian real estate and short-term stay marketplace supporting **Rent**, **Buy**, **PG (Boys/Girls)**, and **Short-Term Stays** (Airbnb-style) across Web (`www.rentittoday.in`), iOS (App Store), and Android (Google Play).
+
+The backend powers the production REST API, real-time and scheduled multi-channel notification engine, staff moderation workflows, SEO infrastructure, and operations admin panel.
+
+## Tech Stack & Infrastructure
+
+- **Backend Framework:** Python 3.12, Django 6.1, Django REST Framework (DRF), and `drf-spectacular` for OpenAPI/Swagger documentation.
+- **Database & Caching:** PostgreSQL (`psycopg`) and Redis (`django-redis`) for versioned API caching, OTP/cooldown state, and rate limiting.
+- **Background Jobs & Scheduling:** Celery + Celery Beat running on an `Asia/Kolkata` schedule.
+- **Media & Storage:** Cloudflare R2 (S3-compatible via `boto3` + `django-storages`) for property images and videos.
+- **Auth & Security:** SimpleJWT (with token rotation and blacklisting), Google OAuth (`google-auth`), WhatsApp OTP login, `nh3` HTML sanitization, and custom fail-open DRF throttling.
+- **Notifications & Messaging:** Expo Push Notifications, Resend (transactional and Terracotta HTML emails), and a self-hosted Waxum WhatsApp gateway (with spintax, typing simulation, and daily caps).
+- **Admin & Deployment:** Django Unfold Admin, Gunicorn + WhiteNoise, and a multi-stage `uv` Dockerfile deployed on Dokploy.
+- **Testing:** `pytest` + `pytest-django` + `factory-boy` with 222 automated tests.
+
+## Modular Architecture (13 Django Apps)
+
+The backend is structured into 13 focused Django apps for clean separation of concerns:
+
+- **accounts:** Custom User model, JWT authentication, Google OAuth, WhatsApp OTP login/unification, agent profiles, owner/agent reviews, and a Play Store-compliant `/delete-account/` flow.
+- **properties:** Listings (`SALE`, `RENT`, `PG`, `PG_BOYS`, `PG_GIRLS`, `SHORT_TERM_STAY`), Owner vs. Agent attribution, Cloudflare R2 media uploads, saved searches, property reviews, view tracking, and analytics.
+- **stays:** Airbnb-style short-term stay booking engine (`StayBooking`, `StayBlockedDate`), availability calendar, and atomic `select_for_update()` double-booking prevention.
+- **inquiries & messaging:** Property leads, scheduled visits, and buyer/tenant-to-owner/agent chat conversations.
+- **notifications & whatsapp:** Multi-channel waterfall (Push → Email → WhatsApp), aggregated property alert digests (`QueuedPropertyAlert`), growth campaigns (`GrowthNotificationService`: price-drop alerts + owner amplification, saved-property nudges, weekly seeker digest, weekly owner scorecard, 48h fatigue guard), and channel trigger tracking.
+- **moderation, content, locations, amenities, favorites, feedback:** Staff approval workflows, blog CMS with dynamic `/sitemap.xml`, `/robots.txt`, and `/seo/prerender/`, city/locality hierarchy, saved listings, and user preference surveys.
+
+## Key Engineering Highlights
+
+- **Anti-Scrape, SEO-Friendly API Throttling:** Built `PropertyReadThrottle` (`common/throttles.py`) to strictly rate-limit scripted scrapers (10/min) and anonymous browsers (45/min) while giving verified search/social bots (Googlebot, WhatsApp, `facebookexternalhit`) and logged-in users (240/min) generous limits—failing open if Redis is temporarily unreachable.
+- **Privacy-Preserving Public APIs:** Masked owner and agent contact PII (`is_contact_masked=True`) for unauthenticated requests so SEO crawlers and social link previews still receive full property metadata, photos, and videos without exposing phone numbers to scrapers.
+- **Zero-Double-Booking Stays Engine:** Used `transaction.atomic()` and `select_for_update()` row locking in `apps/stays` to prevent concurrent date-overlap race conditions across both active bookings and host-blocked dates.
+- **Notification Fatigue & Anti-Ban Design:** Replaced per-listing email blasts with queued/aggregated digests, a 48-hour global growth cooldown, and human-like WhatsApp delivery (spintax variations, typing jitter, and per-user/daily caps).
+- **Versioned Redis Caching & N+1 Prevention:** Eager-loaded relations and analytics via `PropertyQuerySet.for_search_feed()` and invalidated list caches atomically via cache-version bumping on moderation or featured updates.
+- **Smart Universal App Redirect:** Built `/app/` (`app_download_redirect`) to route iOS users to the App Store, Android users to Google Play, and desktop visitors to `www.rentittoday.in` with a single 302 link.
+
+## Download Rentittoday on Mobile
+
+- **App Store (iOS):** [Rentittoday - Flats & Property](https://apps.apple.com/in/app/rentittoday-flats-property/id6841092996)
+- **Google Play (Android):** [Rentittoday on Google Play](https://play.google.com/store/apps/details?id=com.rentit.marketplace)
